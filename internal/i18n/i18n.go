@@ -92,14 +92,13 @@ var texts = map[string][2]string{ // key → {ru, en}
 		"Привет, %s! 👋\n\nЯ <b>Plufi</b> — твой личный учёт денег.\n\n" +
 			"✍️ Пиши трату прямо сюда: <code>35000 кофе</code> или <code>$25 такси</code>\n" +
 			"💰 Доход — с плюсом: <code>+15000000 зарплата</code>\n" +
-			"📊 /report — отчёт за месяц\n\n" +
-			"А удобнее всего — в приложении 👇",
+			"📊 /report — отчёт за месяц",
 		"Hi, %s! 👋\n\nI'm <b>Plufi</b>, your personal money tracker.\n\n" +
 			"✍️ Write an expense right here: <code>35000 coffee</code> or <code>$25 taxi</code>\n" +
 			"💰 Income starts with a plus: <code>+15000000 salary</code>\n" +
-			"📊 /report — monthly report\n\n" +
-			"The app is the comfiest way 👇",
+			"📊 /report — monthly report",
 	},
+	"welcome_app": {"\n\nА удобнее всего — в приложении 👇", "\n\nThe app is the comfiest way 👇"},
 	"open_app":    {"Открыть Plufi", "Open Plufi"},
 	"menu_button": {"Plufi", "Plufi"},
 	"ask_password": {

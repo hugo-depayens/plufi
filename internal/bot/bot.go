@@ -150,6 +150,16 @@ func (b *Bot) appButton(lang string) []tg.InlineButton {
 	return []tg.InlineButton{{Text: "📱 " + i18n.T(lang, "open_app"), WebApp: &tg.WebAppInfo{URL: b.cfg.WebAppURL}}}
 }
 
+// welcome is the /start text; it points at the app only when the app button is there.
+func (b *Bot) welcome(lang, name string) (string, *tg.InlineKeyboard) {
+	text := i18n.T(lang, "welcome", html.EscapeString(name))
+	btn := b.appButton(lang)
+	if btn == nil {
+		return text, nil
+	}
+	return text + i18n.T(lang, "welcome_app"), &tg.InlineKeyboard{InlineKeyboard: [][]tg.InlineButton{btn}}
+}
+
 func (b *Bot) onMessage(ctx context.Context, m *tg.Message) error {
 	u, err := b.user(ctx, m.From)
 	if err != nil {
@@ -172,11 +182,8 @@ func (b *Bot) onMessage(ctx context.Context, m *tg.Message) error {
 		cmd, _, _ = strings.Cut(cmd, "@")
 		switch cmd {
 		case "/start":
-			var kb *tg.InlineKeyboard
-			if btn := b.appButton(lang); btn != nil {
-				kb = &tg.InlineKeyboard{InlineKeyboard: [][]tg.InlineButton{btn}}
-			}
-			return b.send(ctx, m.Chat.ID, i18n.T(lang, "welcome", html.EscapeString(u.FirstName)), kb)
+			text, kb := b.welcome(lang, u.FirstName)
+			return b.send(ctx, m.Chat.ID, text, kb)
 		case "/help":
 			return b.send(ctx, m.Chat.ID, i18n.T(lang, "help"), nil)
 		case "/report":

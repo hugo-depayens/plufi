@@ -113,12 +113,8 @@ func passwordMatches(got, want string) bool {
 
 // NotifyGranted welcomes an account that has just got access.
 func (b *Bot) NotifyGranted(ctx context.Context, u *store.User) error {
-	var kb *tg.InlineKeyboard
-	if btn := b.appButton(u.Language); btn != nil {
-		kb = &tg.InlineKeyboard{InlineKeyboard: [][]tg.InlineButton{btn}}
-	}
-	text := i18n.T(u.Language, "access_granted") + i18n.T(u.Language, "welcome", html.EscapeString(u.FirstName))
-	return b.send(ctx, u.ID, text, kb)
+	text, kb := b.welcome(u.Language, u.FirstName)
+	return b.send(ctx, u.ID, i18n.T(u.Language, "access_granted")+text, kb)
 }
 
 // who renders an account for admin messages: name, @username and id.
