@@ -11,6 +11,7 @@ import { Keypad, AmountDisplay, pressKey, amountToMinor, minorToAmount } from '.
 import { AnimatedMoney } from '../components/AnimatedNumber.jsx';
 import { Skeleton, Switch } from '../components/Ui.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { pickDate } from '../components/DatePicker.jsx';
 
 const AVATAR_COLORS = ['#FF9500', '#34C759', '#007AFF', '#AF52DE', '#FF2D55', '#5856D6', '#30B0C7', '#FF3B30'];
 function avatarColor(name) {
@@ -338,7 +339,6 @@ function NewDebtSheet({ close, direction: initial = 'borrowed' }) {
   const [shake, setShake] = useState(0);
   const [nameShake, setNameShake] = useState(false);
   const [busy, setBusy] = useState(false);
-  const dueInput = useRef(null);
 
   const submit = async () => {
     const amount = amountToMinor(amt);
@@ -405,8 +405,12 @@ function NewDebtSheet({ close, direction: initial = 'borrowed' }) {
           <div class="date-chips">
             <button
               class={`chip ${due ? 'on' : ''}`}
-              onClick={() => {
-                try { dueInput.current.showPicker(); } catch { dueInput.current.click(); }
+              onMouseDown={(e) => e.preventDefault() /* keep the keyboard until pickDate() closes it */}
+              onClick={async () => {
+                haptic.tap();
+                // Same rules as before: any day, no limits.
+                const v = await pickDate({ value: due });
+                if (v) setDue(v);
               }}
             >
               <Icon name="calendar" size={15} stroke={2.2} />
@@ -417,7 +421,6 @@ function NewDebtSheet({ close, direction: initial = 'borrowed' }) {
                 <Icon name="x" size={12} stroke={3} />
               </button>
             )}
-            <input ref={dueInput} type="date" class="hidden-date" value={due} onChange={(e) => setDue(e.currentTarget.value)} />
           </div>
         </div>
         <div class="record-row">

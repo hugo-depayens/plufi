@@ -6,6 +6,7 @@ import { tg, inTelegram, tgUser, systemScheme, onSchemeChange, setChromeColors, 
 import { Icon } from './components/Icon.jsx';
 import { TabPager, TabBar, PageStack } from './components/Navigation.jsx';
 import { SheetHost } from './components/Sheet.jsx';
+import { KeyboardDone } from './components/KeyboardDone.jsx';
 import { Toasts } from './components/Ui.jsx';
 import { Home } from './screens/Home.jsx';
 import { Stats } from './screens/Stats.jsx';
@@ -127,6 +128,7 @@ export function App() {
         <PageStack />
       </div>
       <SheetHost />
+      <KeyboardDone />
       <Toasts />
     </>
   );

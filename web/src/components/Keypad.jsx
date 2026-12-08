@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { haptic } from '../lib/telegram.js';
+import { haptic, isKeyboardOpen, onKeyboard } from '../lib/telegram.js';
 import { Icon } from './Icon.jsx';
 import { decimalSep, currencySymbol, symbolFirst, fractionDigits } from '../lib/format.js';
 import { Spring } from '../lib/spring.js';
@@ -103,12 +103,25 @@ const isTextField = (el) => !!el?.matches?.(TEXT_FIELD);
  * Calculator-style keypad. Feedback on pointer-down, haptic on the same frame.
  * Long-press backspace clears. Steps aside while a text field next to it is
  * focused: the system keyboard takes its place, and it returns on blur / Done.
+ * The swap happens on the frame the screen actually resizes, so the sheet moves
+ * once instead of dropping when the keypad goes and rising when the keyboard comes.
  */
 export function Keypad({ onKey, onSubmit, submitLabel, submitDisabled, submitColor, cur }) {
   const whole = fractionDigits(cur) === 0;
   const hold = useRef(0);
   const pad = useRef(null);
   const [typing, setTyping] = useState(false);
+  const [keyboard, setKeyboard] = useState(isKeyboardOpen);
+  const [late, setLate] = useState(false);
+
+  useEffect(() => onKeyboard(setKeyboard), []);
+
+  // No system keyboard after a moment (hardware keyboard, desktop): just collapse.
+  useEffect(() => {
+    if (!typing || keyboard) return setLate(false);
+    const t = setTimeout(() => setLate(true), 450);
+    return () => clearTimeout(t);
+  }, [typing, keyboard]);
 
   useEffect(() => {
     const host = pad.current.parentElement;
@@ -150,7 +163,7 @@ export function Keypad({ onKey, onSubmit, submitLabel, submitDisabled, submitCol
   );
 
   return (
-    <div class={`keypad ${typing ? 'off' : ''}`} ref={pad} data-no-pan>
+    <div class={`keypad ${keyboard || (typing && late) ? 'off' : typing ? 'hold' : ''}`} ref={pad} data-no-pan>
       <Key k="1">1</Key>
       <Key k="2">2</Key>
       <Key k="3">3</Key>

@@ -27,23 +27,66 @@ function setInsets() {
  * a resize, the focused field is brought back into view, together with what it
  * controls when it sits inside a [data-keep-in-view] block (search + results).
  */
+let keyboardOpen = false;
+const keyboardListeners = new Set();
+
+/** Whether the system keyboard is on screen (the visible height dropped a lot). */
+export const isKeyboardOpen = () => keyboardOpen;
+
+/** Calls cb(open) whenever the system keyboard shows or hides. */
+export function onKeyboard(cb) {
+  keyboardListeners.add(cb);
+  return () => keyboardListeners.delete(cb);
+}
+
 function trackViewport() {
   const vv = window.visualViewport;
   if (!vv) return;
   const root = document.documentElement.style;
+  // Full height for the current width: the keyboard is open when we are well below it.
+  let full = vv.height;
+  let width = vv.width;
+  let frame = 0;
   const sync = () => {
+    frame = 0;
+    if (vv.width !== width) {
+      width = vv.width; // rotation: start over
+      full = vv.height;
+    }
+    full = Math.max(full, vv.height);
     root.setProperty('--vv-top', `${vv.offsetTop}px`);
     root.setProperty('--vv-height', `${vv.height}px`);
+    const open = vv.height < full - 120;
+    if (open !== keyboardOpen) {
+      keyboardOpen = open;
+      // Same frame as the new height, so the sheet moves once, not down and back up.
+      keyboardListeners.forEach((cb) => cb(open));
+    }
+    // After the sheet has re-laid out for the keyboard (keypad gone, Done bar in).
+    if (open) requestAnimationFrame(() => requestAnimationFrame(keepFocusedInView));
   };
+  const schedule = () => frame || (frame = requestAnimationFrame(sync));
   sync();
-  vv.addEventListener('scroll', sync);
-  vv.addEventListener('resize', () => {
-    sync();
-    const field = document.activeElement;
-    if (!field?.matches?.('input, textarea')) return;
-    const block = field.closest('[data-keep-in-view]') || field;
-    requestAnimationFrame(() => block.scrollIntoView({ block: 'nearest' }));
-  });
+  vv.addEventListener('scroll', schedule);
+  vv.addEventListener('resize', schedule);
+}
+
+// Scroll only the sheet's own scroll areas: scrollIntoView would also pan the
+// page itself on iOS, which jerks the whole sheet.
+export function keepFocusedInView() {
+  const field = document.activeElement;
+  if (!field?.matches?.('input, textarea')) return;
+  const block = field.closest('[data-keep-in-view]') || field;
+  for (let box = block.parentElement; box && box !== document.body; box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight + 1) continue;
+    const { overflowY } = getComputedStyle(box);
+    if (overflowY !== 'auto' && overflowY !== 'scroll') continue;
+    const outer = box.getBoundingClientRect();
+    const inner = block.getBoundingClientRect();
+    if (inner.bottom > outer.bottom) box.scrollTop += inner.bottom - outer.bottom;
+    else if (inner.top < outer.top) box.scrollTop -= outer.top - inner.top;
+    return;
+  }
 }
 
 export function initTelegram() {

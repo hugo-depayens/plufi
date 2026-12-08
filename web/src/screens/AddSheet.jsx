@@ -9,6 +9,7 @@ import { Segmented } from '../components/Segmented.jsx';
 import { Keypad, AmountDisplay, pressKey, amountToMinor, minorToAmount } from '../components/Keypad.jsx';
 import { CatIcon } from '../components/Ui.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { pickDate } from '../components/DatePicker.jsx';
 
 /** Combine a picked calendar day with the current time of day (keeps ordering natural). */
 function withNowTime(day) {
@@ -63,7 +64,6 @@ export function AddSheet({ close, tx, kind: initialKind = 'expense' }) {
   const [shake, setShake] = useState(0);
   const [catShake, setCatShake] = useState(false);
   const [busy, setBusy] = useState(false);
-  const dateInput = useRef(null);
   const grid = useRef(null);
 
   const list = useMemo(
@@ -164,14 +164,15 @@ export function AddSheet({ close, tx, kind: initialKind = 'expense' }) {
     });
   };
 
-  const openDate = () => {
-    const el = dateInput.current;
-    try {
-      el.showPicker();
-    } catch {
-      el.focus();
-      el.click();
-    }
+  // Keep a focused field focused until the click lands; pickDate() then closes the
+  // keyboard itself. Otherwise the keypad comes back mid-tap and moves the chip.
+  const keepFocus = (e) => e.preventDefault();
+
+  const openDate = async () => {
+    haptic.tap();
+    // Same rules as before: any past day, nothing after today.
+    const v = await pickDate({ value: dk, max: today });
+    if (v) setDate(new Date(v + 'T12:00:00'));
   };
 
   const submitColor = kind === 'income' ? 'var(--green)' : 'var(--accent)';
@@ -296,21 +297,10 @@ export function AddSheet({ close, tx, kind: initialKind = 'expense' }) {
           <button class={`chip ${dk === yesterday ? 'on' : ''}`} onClick={() => { haptic.select(); setDate(new Date(Date.now() - 864e5)); }}>
             {t('yesterday')}
           </button>
-          <button class={`chip ${dk !== today && dk !== yesterday ? 'on' : ''}`} onClick={openDate}>
+          <button class={`chip ${dk !== today && dk !== yesterday ? 'on' : ''}`} onMouseDown={keepFocus} onClick={openDate} aria-label={dk === today || dk === yesterday ? t('date') : undefined}>
             <Icon name="calendar" size={15} stroke={2.2} />
             {dk !== today && dk !== yesterday ? shortDate(date) : ''}
           </button>
-          <input
-            ref={dateInput}
-            type="date"
-            class="hidden-date"
-            max={today}
-            value={dk}
-            onChange={(e) => {
-              const v = e.currentTarget.value;
-              if (v) setDate(new Date(v + 'T12:00:00'));
-            }}
-          />
         </div>
       </div>
 

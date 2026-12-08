@@ -805,6 +805,10 @@
   height: var(--vv-height, 100%);
   pointer-events: none;
 }
+/* the keyboard's Done bar takes the bottom strip of the visible area */
+:root.kb-bar .sheet-layer {
+  height: calc(var(--vv-height, 100%) - var(--kb-bar-h));
+}
 .sheet-scrim {
   position: absolute;
   inset: 0;
@@ -1183,14 +1187,166 @@
   position: relative;
   flex: none;
 }
-.hidden-date {
+
+/* ================= Date picker (calendar sheet) ================= */
+.date-sheet {
+  --cal-row: 46px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 2px 0 14px;
+  overflow-y: auto;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 10px 20px;
+}
+.cal-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+  border-radius: 10px;
+  transition: opacity 0.18s ease;
+}
+.cal-title:disabled {
+  cursor: default;
+}
+.cal-title:not(:disabled):active {
+  opacity: 0.55;
+}
+.cal-month {
+  font: 600 19px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  animation: cal-title-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.cal-year {
+  font-size: 13px;
+  color: var(--label-2);
+}
+@keyframes cal-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cal-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex: none;
+}
+.cal-today {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  margin-right: 4px;
+  color: var(--accent);
+  animation: pop-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.cal-nav {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.2s ease;
+}
+.cal-nav:active {
+  transform: scale(0.88);
+  background: var(--fill);
+}
+.cal-nav:disabled {
+  color: var(--label-4);
+  cursor: default;
+  transform: none;
+  background: none;
+}
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0 12px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label-3);
+  text-align: center;
+}
+.cal-view {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  height: calc(var(--cal-row) * 6);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cal-track {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+  inset: 0;
+  will-change: transform;
+}
+.cal-grid {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: var(--cal-row);
+  padding: 0 12px;
+}
+.cal-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.cal-day {
+  width: 42px;
+  height: 42px;
+  max-width: 100%;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--label);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.4), background-color 0.2s ease, color 0.2s ease;
+}
+.cal-day:active {
+  transform: scale(0.88);
+  background: var(--fill);
+  transition-duration: 0.06s;
+}
+.cal-day.today {
+  color: var(--accent);
+  font-weight: 700;
+}
+.cal-day.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+:root.dark .cal-day.selected {
+  box-shadow: none;
+}
+.cal-day:disabled {
+  color: var(--label-4);
+  cursor: default;
+  transform: none;
+  background: none;
+}
+.cal-day.today:disabled {
+  color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 /* ================= Keypad ================= */
@@ -1209,7 +1365,11 @@
 :root.dark .keypad {
   background: #0b0c11;
 }
-/* The system keyboard replaces the keypad while a text field is focused. */
+/* The system keyboard replaces the keypad while a text field is focused. Until it
+   arrives the keypad keeps its place (hold), so the sheet does not jump twice. */
+.keypad.hold {
+  visibility: hidden;
+}
 .keypad.off {
   display: none;
 }
@@ -2608,4 +2768,44 @@
 }
 .adm-actions .btn-secondary {
   width: 100%;
+}
+
+/* ================= Keyboard Done bar ================= */
+:root {
+  --kb-bar-h: 46px;
+}
+.kb-done-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--vv-top, 0px) + var(--vv-height, 100vh) - var(--kb-bar-h));
+  height: var(--kb-bar-h);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 10px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-top: 0.5px solid var(--sep);
+}
+.kb-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px 0 12px;
+  border-radius: 17px;
+  background: var(--cobalt);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .kb-done-bar {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

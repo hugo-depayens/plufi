@@ -40,6 +40,9 @@ const dict = {
     cat_expense: 'Расходы', cat_income: 'Доходы', archived: 'Архив', name: 'Название', emoji: 'Иконка', color: 'Цвет',
     cat_delete_q: 'Удалить категорию?', cat_archived: 'Категория в архиве — история сохранена', restore: 'Вернуть',
     edit_tx: 'Операция', delete_tx: 'Удалить операцию', date: 'Дата', other_date: 'Дата…',
+    months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+    weekdays_short: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+    prev_month: 'Предыдущий месяц', next_month: 'Следующий месяц', to_today: 'К сегодняшнему дню',
     ops_count: ['{n} операция', '{n} операции', '{n} операций'],
     error: 'Что-то пошло не так', offline: 'Нет связи с сервером', retry: 'Повторить',
     dev_banner: 'Режим разработки — вне Telegram',
@@ -103,6 +106,9 @@ const dict = {
     cat_expense: 'Expenses', cat_income: 'Income', archived: 'Archived', name: 'Name', emoji: 'Icon', color: 'Color',
     cat_delete_q: 'Delete this category?', cat_archived: 'Category archived — history is kept', restore: 'Restore',
     edit_tx: 'Transaction', delete_tx: 'Delete transaction', date: 'Date', other_date: 'Date…',
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    weekdays_short: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    prev_month: 'Previous month', next_month: 'Next month', to_today: 'Back to today',
     ops_count: ['{n} transaction', '{n} transactions'],
     error: 'Something went wrong', offline: 'Can’t reach the server', retry: 'Retry',
     dev_banner: 'Dev mode — outside Telegram',
@@ -140,6 +146,11 @@ export function t(key, vars) {
   const d = dict[lang.value] || dict.ru;
   const s = d[key] ?? dict.ru[key] ?? key;
   return fill(Array.isArray(s) ? s[0] : s, vars);
+}
+
+/** A whole list from the dictionary (month names, weekday names). */
+export function tl(key) {
+  return (dict[lang.value] || dict.ru)[key] ?? dict.ru[key] ?? [];
 }
 
 /** Plural form: tn('ops_count', 5) → "5 операций". */
