@@ -1,0 +1,185 @@
+/* ---------- Tokens ----------
+   Plufi palette comes from Samarkand majolica: cobalt glaze, turquoise,
+   saffron and pomegranate on porcelain white. Two typefaces:
+   Unbounded (wide display, for money and titles) + Onest (text). */
+:root {
+  --cobalt: #2445d6;
+  --cobalt-deep: #142a8f;
+  --turquoise: #0b9a8f;
+  --saffron: #d99100;
+  --pomegranate: #d7264a;
+
+  --bg: #eef1f7;
+  --bg-elevated: #ffffff;
+  --card: #ffffff;
+  --card-2: #f3f5fa;
+  --card-pressed: #e6eaf3;
+  --label: #0d1330;
+  --label-2: rgba(13, 19, 48, 0.58);
+  --label-3: rgba(13, 19, 48, 0.32);
+  --label-4: rgba(13, 19, 48, 0.16);
+  --sep: rgba(13, 19, 48, 0.1);
+  --fill: rgba(36, 69, 214, 0.07);
+  --fill-2: rgba(13, 19, 48, 0.12);
+  --accent: var(--cobalt);
+  --accent-soft: rgba(36, 69, 214, 0.1);
+  --green: var(--turquoise);
+  --red: var(--pomegranate);
+  --orange: var(--saffron);
+  --yellow: #f2b705;
+  --indigo: #6a4cd6;
+  --on-accent: #ffffff;
+  --glass: rgba(255, 255, 255, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 30px rgba(20, 42, 143, 0.12), 0 1px 3px rgba(13, 19, 48, 0.08);
+  --scrim: rgba(8, 12, 40, 0.32);
+  --shadow-card: 0 1px 2px rgba(13, 19, 48, 0.04), 0 6px 20px rgba(20, 42, 143, 0.05);
+
+  --font: 'Onest Variable', 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Unbounded Variable', 'Unbounded', var(--font);
+  --font-rounded: var(--font-display);
+
+  --r-card: 24px;
+  --r-row: 14px;
+  --pad: 16px;
+
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-bottom, 0px));
+  --tabbar-h: 64px;
+  --content-bottom: calc(var(--safe-bottom) + var(--tabbar-h) + 28px);
+
+  color-scheme: light;
+}
+
+:root.dark {
+  --cobalt: #5f7cff;
+  --turquoise: #2fd1c1;
+  --saffron: #ffbe3b;
+  --pomegranate: #ff5577;
+
+  --bg: #000000;
+  --bg-elevated: #15171f;
+  --card: #15171f;
+  --card-2: #1e212c;
+  --card-pressed: #262a37;
+  --label: #f2f4ff;
+  --label-2: rgba(226, 231, 255, 0.6);
+  --label-3: rgba(226, 231, 255, 0.32);
+  --label-4: rgba(226, 231, 255, 0.16);
+  --sep: rgba(226, 231, 255, 0.1);
+  --fill: rgba(140, 160, 255, 0.12);
+  --fill-2: rgba(226, 231, 255, 0.18);
+  --accent-soft: rgba(95, 124, 255, 0.18);
+  --indigo: #9b86ff;
+  --glass: rgba(26, 29, 40, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow-card: none;
+  color-scheme: dark;
+}
+
+/* Gentle cross-fade when the theme changes (no abrupt brightness jump). */
+:root.theme-anim,
+:root.theme-anim * {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, fill 0.35s ease !important;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--label);
+  font: 400 16px/1.35 var(--font);
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  letter-spacing: inherit;
+  touch-action: manipulation;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+:root.is-dragging,
+:root.is-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grabbing;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rounded,
+.display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--label-2);
+}
+
+.pos {
+  color: var(--green);
+}
+
+.neg {
+  color: var(--red);
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* Press feedback that lives on pointer-down. */
+.pressable {
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.18s ease, background-color 0.18s ease;
+}
+.pressable:active {
+  transform: scale(0.96);
+  transition-duration: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.12s !important;
+  }
+}

@@ -1,0 +1,9 @@
+.env
+*.exe
+/plufi
+web/node_modules/
+web/dist/*
+!web/dist/index.html
+.DS_Store
+.idea/
+.vscode/

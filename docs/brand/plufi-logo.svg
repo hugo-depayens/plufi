@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Plufi</title>
+  <defs>
+    <linearGradient id="glaze" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#3a5bf0"/>
+      <stop offset="0.5" stop-color="#1d36b8"/>
+      <stop offset="1" stop-color="#101f6e"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="1" cy="1.08" r="0.75">
+      <stop offset="0" stop-color="#ffbe3b" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ffbe3b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="latticeMask"><rect width="512" height="512" fill="url(#fade)"/></mask>
+    <pattern id="ikat" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M48 2 94 48 48 94 2 48Z" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="3"/>
+      <path d="M48 38 58 48 48 58 38 48Z" fill="#fff" fill-opacity="0.12"/>
+    </pattern>
+    <clipPath id="tile"><rect width="512" height="512" rx="116"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#glaze)"/>
+    <rect width="512" height="512" fill="url(#warm)"/>
+    <rect width="512" height="512" fill="url(#ikat)" mask="url(#latticeMask)"/>
+  </g>
+
+  <!-- The P: a stem and a lozenge bowl, the ikat diamond; a saffron gem at its heart. -->
+  <g fill="none" stroke="#fff" stroke-width="54" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M186 140V384"/>
+    <path d="M186 140H262L338 216 262 292H186"/>
+  </g>
+  <path d="M256 194 278 216 256 238 234 216Z" fill="#ffbe3b"/>
+</svg>
