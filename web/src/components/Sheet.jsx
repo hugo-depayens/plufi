@@ -97,7 +97,13 @@ function SheetFrame({ entry, depth, index }) {
         spring.current.to(0, { ...SPRING.sheet, velocity: vy });
       }
     };
-    const scrollerAt = (target) => target.closest?.('.sheet-scroll');
+    // Any scroller under the finger (they can nest) that is not at its top keeps the drag.
+    const scrolled = (target) => {
+      for (let sc = target.closest?.('.sheet-scroll'); sc; sc = sc.parentElement.closest('.sheet-scroll')) {
+        if (sc.scrollTop > 0) return true;
+      }
+      return false;
+    };
 
     // Mouse / pen: pointer events.
     let pointerType = 'mouse';
@@ -106,8 +112,7 @@ function SheetFrame({ entry, depth, index }) {
       onDown: (e) => (pointerType = e.pointerType),
       canStart: ({ dy, target }) => {
         if (pointerType === 'touch' || closing.current) return false;
-        const sc = scrollerAt(target);
-        return dy > 0 && (!sc || sc.scrollTop <= 0);
+        return dy > 0 && !scrolled(target);
       },
       onStart: () => {
         startY = spring.current.value;
@@ -122,7 +127,7 @@ function SheetFrame({ entry, depth, index }) {
     const ts = (e) => {
       if (e.touches.length !== 1 || closing.current) return (t = null);
       const p = e.touches[0];
-      t = { x0: p.clientX, y0: p.clientY, decided: false, mine: false, sc: scrollerAt(e.target), hist: [] };
+      t = { x0: p.clientX, y0: p.clientY, decided: false, mine: false, target: e.target, hist: [] };
     };
     const tm = (e) => {
       if (!t) return;
@@ -134,7 +139,7 @@ function SheetFrame({ entry, depth, index }) {
         if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
         t.decided = true;
         const fromField = e.target.closest?.('input, textarea, [data-no-pan]');
-        t.mine = !fromField && Math.abs(dy) > Math.abs(dx) && dy > 0 && (!t.sc || t.sc.scrollTop <= 0);
+        t.mine = !fromField && Math.abs(dy) > Math.abs(dx) && dy > 0 && !scrolled(t.target);
         if (!t.mine) return;
         startY = spring.current.value;
         spring.current.stop();

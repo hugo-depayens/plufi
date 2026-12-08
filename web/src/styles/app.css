@@ -103,6 +103,14 @@
   margin-left: auto;
   margin-right: auto;
 }
+/* Wide screens: center the column itself, so blocks with their own side margins
+   (profile card, Расходы/Доходы switch) line up with the rest instead of the left edge. */
+@media (min-width: 640px) {
+  .page-scroll {
+    padding-left: calc((100% - 600px) / 2);
+    padding-right: calc((100% - 600px) / 2);
+  }
+}
 
 /* Compact bar that materializes as the large title scrolls away. */
 .compact-bar {
@@ -741,9 +749,11 @@
   height: 34px;
   touch-action: pan-y;
   user-select: none;
+  isolation: isolate;
 }
 .segmented-thumb {
   position: absolute;
+  z-index: 0;
   top: 2px;
   bottom: 2px;
   left: 2px;
@@ -763,6 +773,9 @@
 .segmented-item {
   position: relative;
   z-index: 1;
+  /* Own layer: iOS WebKit otherwise paints the composited thumb over the label
+     when the control sits in a rounded overflow:hidden card (Settings). */
+  transform: translateZ(0);
   font-size: 14px;
   font-weight: 500;
   color: var(--label);
@@ -785,7 +798,11 @@
 /* ================= Sheets ================= */
 .sheet-layer {
   position: fixed;
-  inset: 0;
+  left: 0;
+  right: 0;
+  /* the visible area: above the system keyboard when it only overlays the page */
+  top: var(--vv-top, 0px);
+  height: var(--vv-height, 100%);
   pointer-events: none;
 }
 .sheet-scrim {
@@ -873,6 +890,13 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  overflow-x: hidden; /* scrolls (sheet-scroll) only when even the minimum layout does not fit */
+}
+/* Only the category area gives up height when the viewport shrinks (system
+   keyboard). Everything else keeps its natural size, so nothing can overflow
+   into its neighbour; if that is still too tall, the sheet scrolls instead. */
+.add-sheet > :not(.cat-area) {
+  flex-shrink: 0;
 }
 .add-top {
   display: flex;
@@ -995,7 +1019,6 @@
 
 .cat-area {
   flex: 1;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   border-top: 0.5px solid var(--sep);
@@ -1043,7 +1066,10 @@
 }
 .cat-grid {
   flex: 1;
-  min-height: 0;
+  /* Takes whatever height is left and scrolls. Size containment keeps the chips
+     from counting toward the area's minimum; min-height keeps one row in view. */
+  contain: size;
+  min-height: 112px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   grid-auto-rows: max-content;
@@ -1182,6 +1208,10 @@
 }
 :root.dark .keypad {
   background: #0b0c11;
+}
+/* The system keyboard replaces the keypad while a text field is focused. */
+.keypad.off {
+  display: none;
 }
 .key {
   border-radius: 16px;

@@ -94,7 +94,7 @@ func (b *Bot) RunPolling(ctx context.Context) int64 {
 func (b *Bot) waitPublic(ctx context.Context, first time.Duration) {
 	url := b.cfg.WebhookURL + "/healthz"
 	client := &http.Client{Timeout: 10 * time.Second}
-	wait, logged := first, false
+	wait, last := first, ""
 	for {
 		select {
 		case <-ctx.Done():
@@ -106,9 +106,10 @@ func (b *Bot) waitPublic(ctx context.Context, first time.Duration) {
 		if err == nil {
 			return
 		}
-		if !logged {
-			slog.Info("domain does not answer yet, staying on long polling; checking every 30s", "url", url, "err", err)
-			logged = true
+		// Each new reason is logged once, so the log shows how the domain comes up.
+		if msg := err.Error(); msg != last {
+			slog.Info("domain does not answer yet, staying on long polling", "url", url, "err", err, "next_check", probeEvery)
+			last = msg
 		} else {
 			slog.Debug("domain still does not answer", "err", err)
 		}

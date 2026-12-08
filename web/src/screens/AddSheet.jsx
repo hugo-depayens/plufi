@@ -177,7 +177,7 @@ export function AddSheet({ close, tx, kind: initialKind = 'expense' }) {
   const submitColor = kind === 'income' ? 'var(--green)' : 'var(--accent)';
 
   return (
-    <div class="add-sheet">
+    <div class="add-sheet sheet-scroll">
       <div class="add-top">
         <button class="circle-btn" onClick={() => close()} aria-label={t('cancel')}>
           <Icon name="x" size={18} stroke={2.6} />
@@ -225,7 +225,7 @@ export function AddSheet({ close, tx, kind: initialKind = 'expense' }) {
       </div>
 
       {!isDebt && (
-        <div class={`cat-area ${catShake ? 'shake' : ''}`}>
+        <div class={`cat-area ${catShake ? 'shake' : ''}`} data-keep-in-view>
           <label class="cat-search">
             <Icon name="search" size={17} stroke={2.2} />
             <input
@@ -242,7 +242,12 @@ export function AddSheet({ close, tx, kind: initialKind = 'expense' }) {
               }}
             />
             {query && (
-              <button class="cat-search-clear" onClick={() => setQuery('')} aria-label="clear">
+              <button
+                class="cat-search-clear"
+                onMouseDown={(e) => e.preventDefault() /* keep the field (and its keyboard) focused */}
+                onClick={() => setQuery('')}
+                aria-label="clear"
+              >
                 <Icon name="x" size={12} stroke={3} />
               </button>
             )}

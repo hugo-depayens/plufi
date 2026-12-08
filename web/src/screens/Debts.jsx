@@ -300,7 +300,7 @@ function PaymentSheet({ debt, close }) {
   };
 
   return (
-    <div class="add-sheet">
+    <div class="add-sheet sheet-scroll">
       <div class="add-top">
         <button class="circle-btn" onClick={() => close()} aria-label={t('cancel')}>
           <Icon name="x" size={18} stroke={2.6} />
@@ -368,7 +368,7 @@ function NewDebtSheet({ close, direction: initial = 'borrowed' }) {
   };
 
   return (
-    <div class="add-sheet">
+    <div class="add-sheet sheet-scroll">
       <div class="add-top">
         <button class="circle-btn" onClick={() => close()} aria-label={t('cancel')}>
           <Icon name="x" size={18} stroke={2.6} />

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { haptic } from '../lib/telegram.js';
 import { Icon } from './Icon.jsx';
 import { decimalSep, currencySymbol, symbolFirst, fractionDigits } from '../lib/format.js';
@@ -96,13 +96,31 @@ export function AmountDisplay({ amt, kind, shakeKey, placeholderHint, cur, child
   );
 }
 
+const TEXT_FIELD = 'textarea, input:not([type]), input[type=text], input[type=search]';
+const isTextField = (el) => !!el?.matches?.(TEXT_FIELD);
+
 /**
  * Calculator-style keypad. Feedback on pointer-down, haptic on the same frame.
- * Long-press backspace clears.
+ * Long-press backspace clears. Steps aside while a text field next to it is
+ * focused: the system keyboard takes its place, and it returns on blur / Done.
  */
 export function Keypad({ onKey, onSubmit, submitLabel, submitDisabled, submitColor, cur }) {
   const whole = fractionDigits(cur) === 0;
   const hold = useRef(0);
+  const pad = useRef(null);
+  const [typing, setTyping] = useState(false);
+
+  useEffect(() => {
+    const host = pad.current.parentElement;
+    const focusIn = (e) => setTyping(isTextField(e.target));
+    const focusOut = (e) => setTyping(isTextField(e.relatedTarget));
+    host.addEventListener('focusin', focusIn);
+    host.addEventListener('focusout', focusOut);
+    return () => {
+      host.removeEventListener('focusin', focusIn);
+      host.removeEventListener('focusout', focusOut);
+    };
+  }, []);
   const press = (k) => (e) => {
     e.preventDefault();
     haptic.tap();
@@ -132,7 +150,7 @@ export function Keypad({ onKey, onSubmit, submitLabel, submitDisabled, submitCol
   );
 
   return (
-    <div class="keypad" data-no-pan>
+    <div class={`keypad ${typing ? 'off' : ''}`} ref={pad} data-no-pan>
       <Key k="1">1</Key>
       <Key k="2">2</Key>
       <Key k="3">3</Key>

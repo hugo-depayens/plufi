@@ -19,7 +19,35 @@ function setInsets() {
   root.setProperty('--tg-right', `${sa.right || 0}px`);
 }
 
+/**
+ * Sheets live in the visible part of the screen. Some keyboards shrink only the
+ * visual viewport (the layout one stays full height, the keyboard covers its
+ * bottom), so mirror it into --vv-top / --vv-height. Where the whole webview is
+ * resized instead (Telegram iOS / Android) these simply equal the window. After
+ * a resize, the focused field is brought back into view, together with what it
+ * controls when it sits inside a [data-keep-in-view] block (search + results).
+ */
+function trackViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement.style;
+  const sync = () => {
+    root.setProperty('--vv-top', `${vv.offsetTop}px`);
+    root.setProperty('--vv-height', `${vv.height}px`);
+  };
+  sync();
+  vv.addEventListener('scroll', sync);
+  vv.addEventListener('resize', () => {
+    sync();
+    const field = document.activeElement;
+    if (!field?.matches?.('input, textarea')) return;
+    const block = field.closest('[data-keep-in-view]') || field;
+    requestAnimationFrame(() => block.scrollIntoView({ block: 'nearest' }));
+  });
+}
+
 export function initTelegram() {
+  trackViewport();
   if (!tg) return;
   tg.ready();
   if (!inTelegram) return;
